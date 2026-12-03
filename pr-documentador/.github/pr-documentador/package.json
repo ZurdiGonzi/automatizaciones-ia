@@ -1,0 +1,16 @@
+{
+  "name": "pr-documentador",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Genera docs/pr-<id>.md en Pull Requests usando checks + LLM",
+  "scripts": {
+    "generate": "node generate-doc.mjs",
+    "checks": "node run-checks.mjs"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.0",
+    "openai": "^4.73.1"
+  }
+}

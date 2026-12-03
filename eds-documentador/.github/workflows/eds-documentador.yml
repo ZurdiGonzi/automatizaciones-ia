@@ -1,0 +1,49 @@
+name: Documentación EDS de PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eds-documentador-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  documentar:
+    name: Generar documentación EDS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código de la PR
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generar informes
+        id: informe
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          MAX_FILES: ${{ vars.EDS_REVIEW_MAX_FILES }}
+          MAX_DIFF_CHARS: ${{ vars.EDS_REVIEW_MAX_DIFF_CHARS }}
+          ALLOW_IA_ON_FORKS: ${{ vars.EDS_REVIEW_ALLOW_IA_ON_FORKS }}
+        run: node .github/eds-documentador/generate-report.mjs
+
+      - name: Subir informes
+        if: ${{ !cancelled() && steps.informe.outputs.report_path != '' && steps.informe.outputs.change_report_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: eds-pr-report
+          path: |
+            ${{ steps.informe.outputs.report_path }}
+            ${{ steps.informe.outputs.change_report_path }}
+          if-no-files-found: error

@@ -1,0 +1,22 @@
+{
+  "name": "automatizaciones-ia-installer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Instalador de PR Documentador para proyectos AEM",
+  "bin": {
+    "pr-documentador-install": "pr-documentador/install.mjs"
+  },
+  "files": [
+    "pr-documentador/install.mjs",
+    "pr-documentador/.github/workflows/pr-documentador.yml",
+    "pr-documentador/.github/pr-documentador/aem-review.mjs",
+    "pr-documentador/.github/pr-documentador/run-checks.mjs",
+    "pr-documentador/.github/pr-documentador/generate-doc.mjs",
+    "pr-documentador/.github/pr-documentador/package.json",
+    "pr-documentador/.github/pr-documentador/package-lock.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

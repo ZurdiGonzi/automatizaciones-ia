@@ -1,0 +1,11 @@
+{
+  "name": "documentador-word-repo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "adm-zip": "0.5.16"
+  }
+}

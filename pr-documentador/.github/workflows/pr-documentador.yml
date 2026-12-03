@@ -1,0 +1,62 @@
+name: AEM PR Review (IA + reglas)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: aem-pr-review-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: ${{ github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar dependencias del revisor
+        run: npm ci
+        working-directory: .github/pr-documentador
+
+      - name: Ejecutar checks deterministas (lint/test) opcionales
+        id: checks
+        env:
+          CHECK_COMMANDS: ${{ vars.AEM_REVIEW_CHECK_COMMANDS }}
+        run: node .github/pr-documentador/run-checks.mjs
+
+      - name: Ejecutar revisión AEM y generar informes
+        id: aem_review
+        if: ${{ !cancelled() && (steps.checks.outcome == 'success' || steps.checks.outcome == 'failure') }}
+        env:
+          CHECKS_OUTCOME: ${{ steps.checks.outcome }}
+          CHECK_COMMANDS: ${{ vars.AEM_REVIEW_CHECK_COMMANDS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          MAX_FILES: ${{ vars.AEM_REVIEW_MAX_FILES }}
+          MAX_DIFF_CHARS: ${{ vars.AEM_REVIEW_MAX_DIFF_CHARS }}
+          ALLOW_IA_ON_FORKS: ${{ vars.AEM_REVIEW_ALLOW_IA_ON_FORKS }}
+        run: node .github/pr-documentador/aem-review.mjs
+
+      - name: Subir informes como artefacto
+        if: ${{ !cancelled() && steps.aem_review.outputs.report_path != '' && steps.aem_review.outputs.change_report_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aem-review-report
+          path: |
+            ${{ steps.aem_review.outputs.report_path }}
+            ${{ steps.aem_review.outputs.change_report_path }}
+          if-no-files-found: error

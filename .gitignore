@@ -1,0 +1,12 @@
+
+# Datos locales y dependencias
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.axet-plugin/
+
+# graphify-axet
+.graphify/
