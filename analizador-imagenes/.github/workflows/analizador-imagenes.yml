@@ -1,0 +1,39 @@
+name: Sugerencias de imágenes AEM
+
+on:
+  push:
+    # Cambiar por la rama protegida del proyecto destino.
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obtener el commit del push y sus objetos LFS
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: false
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Analizar imágenes y publicar propuestas
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          IMAGE_PATHS: ${{ vars.IMAGE_ANALYSIS_PATHS }}
+          IMAGE_MAX_COUNT: ${{ vars.IMAGE_ANALYSIS_MAX_COUNT }}
+          IMAGE_MAX_BYTES: ${{ vars.IMAGE_ANALYSIS_MAX_BYTES }}
+          IMAGE_GEMINI_PERSONAL_TESTS: ${{ vars.IMAGE_GEMINI_PERSONAL_TESTS }}
+          GEMINI_MODEL: ${{ vars.IMAGE_GEMINI_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.IMAGE_GEMINI_API_KEY }}
+        run: node .github/analizador-imagenes/analyze.mjs

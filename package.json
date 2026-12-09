@@ -1,9 +1,9 @@
 {
   "name": "automatizaciones-ia-installer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Instalador de PR Documentador para proyectos AEM",
+  "description": "Instalador de automatizaciones para AEM y EDS",
   "bin": {
     "pr-documentador-install": "pr-documentador/install.mjs"
   },
@@ -14,7 +14,16 @@
     "pr-documentador/.github/pr-documentador/run-checks.mjs",
     "pr-documentador/.github/pr-documentador/generate-doc.mjs",
     "pr-documentador/.github/pr-documentador/package.json",
-    "pr-documentador/.github/pr-documentador/package-lock.json"
+    "pr-documentador/.github/pr-documentador/package-lock.json",
+    "eds-documentador/.github/workflows/eds-documentador.yml",
+    "eds-documentador/.github/eds-documentador/generate-report.mjs",
+    "eds-documentador/.github/eds-documentador/review.mjs",
+    "documentador-word-repo/.github/workflows/documentador-word-repo.yml",
+    "documentador-word-repo/.github/word-repo/update.mjs",
+    "documentador-word-repo/.github/word-repo/package.json",
+    "documentador-word-repo/.github/word-repo/package-lock.json",
+    "documentador-word-onedrive/.github/workflows/documentador-word-onedrive.yml",
+    "documentador-word-onedrive/.github/word-onedrive/update.py"
   ],
   "engines": {
     "node": ">=20"

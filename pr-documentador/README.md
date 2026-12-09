@@ -31,7 +31,9 @@ Sustituye `ORGANIZACION/automatizaciones-ia` y `v1.0.0` por el repositorio y una
 
 El comando instala el workflow, scripts, manifiesto y lockfile en `.github/`, sin instalar dependencias en el proyecto. Actions ejecuta `npm ci` con el lockfile. Revisa los cambios y haz commit y push. Para activar Gemini, configura aparte el secreto `OPENAI_API_KEY` en GitHub Actions; sin él solo se aplican las reglas deterministas. El instalador no crea secretos ni modifica la protección de ramas.
 
-Para actualizar, ejecuta el mismo comando con la nueva versión. Si hay archivos diferentes, se detiene sin sobrescribirlos; compara y respalda tus cambios antes de reemplazarlos explícitamente:
+Desde la versión 1.1.0, el instalador también permite seleccionar `eds`, `word-repo`, `word-onedrive` o `all`; sin selector instala `aem`. La selección requiere que esta versión esté publicada en GitHub. Consulta [la guía de instalación](../INSTALACION.md) para configurar cada paquete.
+
+El instalador registra la versión y las huellas en `.github/pr-documentador-installed.json`; incluye este archivo en el commit. Para actualizar, ejecuta el mismo comando con la nueva referencia. Los archivos intactos se actualizan automáticamente; si hay cambios o eliminaciones locales, se detiene. Compara y respalda tus cambios antes de reemplazarlos explícitamente:
 
 ```bash
 npx --yes --package="github:ORGANIZACION/automatizaciones-ia#v1.0.0" pr-documentador-install --force
