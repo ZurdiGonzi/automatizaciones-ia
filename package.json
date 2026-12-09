@@ -1,6 +1,6 @@
 {
   "name": "automatizaciones-ia-installer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Instalador de automatizaciones para AEM y EDS",
@@ -23,7 +23,9 @@
     "documentador-word-repo/.github/word-repo/package.json",
     "documentador-word-repo/.github/word-repo/package-lock.json",
     "documentador-word-onedrive/.github/workflows/documentador-word-onedrive.yml",
-    "documentador-word-onedrive/.github/word-onedrive/update.py"
+    "documentador-word-onedrive/.github/word-onedrive/update.py",
+    "analizador-imagenes/.github/workflows/analizador-imagenes.yml",
+    "analizador-imagenes/.github/analizador-imagenes/analyze.mjs"
   ],
   "engines": {
     "node": ">=20"

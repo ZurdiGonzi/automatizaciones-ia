@@ -8,6 +8,7 @@ Esta guía explica cómo instalar cada plantilla en **otro repositorio**. Las pl
 | Documentador EDS | Edge Delivery Services | Informes de cambios y hallazgos de una PR |
 | Word en repositorio | AEM o EDS | Historial acumulado en `docs/historial-pr.docx` |
 | Word en OneDrive | AEM o EDS | Actualiza un Word existente en OneDrive empresarial |
+| Analizador de imágenes | AEM | Sugerencias de imágenes versionadas en Git |
 
 GitHub Actions solo reconoce los workflows en `.github/workflows/` de la raíz del **proyecto destino**. Instala únicamente las plantillas que necesites.
 
@@ -21,7 +22,7 @@ GitHub Actions solo reconoce los workflows en `.github/workflows/` de la raíz d
 
 ## Instalación y versiones para todos los paquetes
 
-La selección de paquetes descrita aquí requiere la versión **1.1.0 o posterior del instalador**. Publica primero esa versión en GitHub; mientras el repositorio remoto siga en 1.0.0, el comando publicado solo instala AEM.
+Los cuatro paquetes existentes requieren la versión **1.1.0 o posterior**; `imagenes` requiere la versión **1.2.0 o posterior**. La referencia de GitHub elegida debe contener la versión correspondiente: los cambios locales no publicados no están disponibles mediante `npx` desde GitHub.
 
 Desde la raíz del proyecto destino, elige el paquete que necesites:
 
@@ -30,9 +31,10 @@ npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador
 npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install eds
 npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install word-repo
 npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install word-onedrive
+npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install imagenes
 ```
 
-También puedes instalar los cuatro a la vez sustituyendo el selector por `all`. Sin selector se instala `aem`, por compatibilidad. Los flujos Word requieren además la configuración indicada en sus secciones; instalar archivos no configura secretos ni permisos.
+También puedes instalar los cinco a la vez sustituyendo el selector por `all`. Sin selector se instala `aem`, por compatibilidad. Los flujos Word y el analizador de imágenes requieren además su propia configuración; instalar archivos no configura secretos ni permisos.
 
 El instalador guarda la versión de distribución y las huellas SHA-256 por paquete en `.github/pr-documentador-installed.json`. **Incluye este archivo en el commit del proyecto destino**: permite actualizar cada paquete de forma independiente y compartir el estado con el equipo. La versión es la del `package.json` de la distribución, no una consulta automática de la última versión de GitHub.
 
@@ -152,6 +154,18 @@ Desde `documentador-word-onedrive/`, copia al proyecto AEM o EDS:
 5. Haz commit y push de los archivos a la rama predeterminada. El workflow también debe existir en la rama base que recibe la PR. Fusiona una PR y comprueba el resultado en **Actions → Documentar PR fusionada en Word** y en el documento.
 
 Para reintentar, utiliza **Run workflow** en la rama predeterminada e indica el número de una PR fusionada. No hay garantía completa de exclusión mutua: coordina ejecuciones y ediciones, y mantén historial de versiones y copias de seguridad. El flujo usa `pull_request_target`: protege la rama predeterminada y no lo modifiques para ejecutar código no confiable con secretos.
+
+## 5. Sugerencias para imágenes
+
+Desde la raíz del proyecto destino, una vez publicada la versión 1.2.0 o posterior en la referencia seleccionada:
+
+```bash
+npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install imagenes
+```
+
+El instalador copia el workflow y el analizador, y añade sus huellas al registro compartido `.github/pr-documentador-installed.json`. Revisa los cambios antes de incorporarlos. Configura la rama protegida, las rutas reales, los límites y el secreto siguiendo el [README del analizador](analizador-imagenes/README.md).
+
+**Gemini está autorizado únicamente para pruebas personales**, no para imágenes empresariales. En proyectos reales adapta la integración al proveedor autorizado por la empresa. Antes de activar el análisis con Gemini, coteja el cuerpo JSON de la petición con la documentación oficial: las pruebas locales simulan el proveedor y no han validado una llamada real.
 
 ## Actualizar las plantillas copiadas manualmente
 

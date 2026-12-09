@@ -7,17 +7,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { install, packages } from "../install.mjs";
 
-test("instala los cuatro paquetes y conserva el registro sin cambios al repetir", () => {
+test("instala los cinco paquetes y conserva el registro sin cambios al repetir", () => {
   const target = mkdtempSync(join(tmpdir(), "pr-install-all-"));
   try {
     const first = install({ target, packageName: "all" });
-    assert.equal(first.installed.length, 15);
+    assert.equal(first.installed.length, 17);
     const statePath = join(target, ".github/pr-documentador-installed.json");
     const stateBefore = readFileSync(statePath, "utf8");
     assert.deepEqual(Object.keys(JSON.parse(stateBefore).packages), Object.keys(packages));
     const second = install({ target, packageName: "all" });
     assert.equal(second.installed.length, 0);
-    assert.equal(second.unchanged.length, 15);
+    assert.equal(second.unchanged.length, 17);
     assert.equal(readFileSync(statePath, "utf8"), stateBefore);
   } finally {
     rmSync(target, { recursive: true, force: true });
@@ -32,7 +32,7 @@ test("actualiza archivos intactos y rechaza cambios o eliminaciones locales", ()
     mkdirSync(target);
     mkdirSync(source);
     const repo = fileURLToPath(new URL("../../", import.meta.url));
-    for (const name of ["pr-documentador", "eds-documentador", "documentador-word-repo", "documentador-word-onedrive"]) {
+    for (const name of ["pr-documentador", "eds-documentador", "documentador-word-repo", "documentador-word-onedrive", "analizador-imagenes"]) {
       for (const relative of packages[Object.keys(packages).find((key) => packages[key].source === name)].files) {
         const dest = join(source, name, relative);
         mkdirSync(join(dest, ".."), { recursive: true });
@@ -75,7 +75,7 @@ test("cada selector instala solo su paquete", () => {
       assert.equal(result.installed.length, definition.files.length);
       const state = JSON.parse(readFileSync(join(target, ".github/pr-documentador-installed.json"), "utf8"));
       assert.deepEqual(Object.keys(state.packages), [name]);
-      assert.equal(state.packages[name].version, "1.1.0");
+      assert.equal(state.packages[name].version, "1.2.0");
     } finally {
       rmSync(target, { recursive: true, force: true });
     }
@@ -109,6 +109,27 @@ test("el comando instala en el directorio de ejecución", () => {
     assert.match(output, /6 archivo\(s\) instalado/);
     assert.match(readFileSync(join(target, ".github/workflows/pr-documentador.yml"), "utf8"), /AEM PR Review/);
     assert.ok(JSON.parse(readFileSync(join(target, ".github/pr-documentador/package-lock.json"), "utf8")).packages);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("el selector imagenes instala desde el CLI y protege personalizaciones", () => {
+  const target = mkdtempSync(join(tmpdir(), "image-install-cli-"));
+  try {
+    const script = fileURLToPath(new URL("../install.mjs", import.meta.url));
+    const output = execFileSync(process.execPath, [script, "imagenes"], { cwd: target, encoding: "utf8" });
+    assert.match(output, /imagenes v1\.2\.0: 2 archivo\(s\) instalado/);
+    const workflow = join(target, ".github/workflows/analizador-imagenes.yml");
+    const analyzer = join(target, ".github/analizador-imagenes/analyze.mjs");
+    assert.match(readFileSync(workflow, "utf8"), /Sugerencias de imágenes AEM/);
+    assert.match(readFileSync(analyzer, "utf8"), /analyzeGemini/);
+    const state = JSON.parse(readFileSync(join(target, ".github/pr-documentador-installed.json"), "utf8"));
+    assert.deepEqual(Object.keys(state.packages), ["imagenes"]);
+    writeFileSync(workflow, "cambio local");
+    assert.throws(() => install({ target, packageName: "imagenes" }), /no se ha modificado ningún archivo/);
+    assert.equal(readFileSync(workflow, "utf8"), "cambio local");
+    assert.deepEqual(install({ target, packageName: "imagenes", force: true }).installed, [".github/workflows/analizador-imagenes.yml"]);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

@@ -4,16 +4,28 @@ Plantilla para copiar a un proyecto destino. Analiza imágenes **versionadas en 
 
 **Gemini solo está autorizado aquí para pruebas personales.** No envíes imágenes de proyectos reales ni empresariales a Gemini mediante esta plantilla. Para esos proyectos, adapta el módulo al proveedor empresarial autorizado y revisa sus condiciones, credenciales y requisitos de seguridad antes de activarlo. Este proyecto es un catálogo de plantillas: no contiene el AEM destino ni imágenes versionadas, por lo que las rutas reales y el uso de LFS deben inspeccionarse en el destino.
 
+## Instalación con npx
+
+Desde la raíz del proyecto destino, con Git y Node.js 20 o superior:
+
+```bash
+npx --yes --package="github:ZurdiGonzi/automatizaciones-ia#main" pr-documentador-install imagenes
+```
+
+El comando requiere que la versión 1.2.0 o posterior que incluye `imagenes` esté publicada en la referencia elegida; los cambios locales no publicados no están disponibles desde GitHub. Para reproducibilidad, sustituye `#main` por una etiqueta o SHA publicado y revisado.
+
+El instalador copia los dos archivos indicados abajo y registra sus huellas en `.github/pr-documentador-installed.json`. Incluye ese registro junto a los archivos instalados cuando corresponda. No configura secretos ni hace commits. Al repetir el comando actualiza archivos intactos; si existen personalizaciones o eliminaciones se detiene antes de escribir. Revisa y respalda las diferencias antes de usar `--force`, que las reemplaza. El selector `all` incluye también este paquete.
+
 ## Instalación manual
 
-Copia, sin sobrescribir cambios existentes sin revisarlos, estas rutas desde `analizador-imagenes/` a la misma ruta de la raíz del repositorio destino:
+Como alternativa, copia desde `analizador-imagenes/` estas rutas a la misma ruta de la raíz del repositorio destino, sin sobrescribir cambios existentes sin revisarlos:
 
 ```text
 .github/workflows/analizador-imagenes.yml
 .github/analizador-imagenes/analyze.mjs
 ```
 
-Los workflows solo se ejecutan si están en `.github/workflows/` de la raíz del repositorio destino. Esta plantilla no está integrada en el instalador de las otras automatizaciones. Usa una rama protegida y revisa el código del workflow y del script antes de incorporarlos al proyecto.
+Los workflows solo se ejecutan si están en `.github/workflows/` de la raíz del repositorio destino. Usa una rama protegida y revisa el código del workflow y del script antes de incorporarlos al proyecto.
 
 1. Edita `branches: [main]` en el workflow para usar **la rama de confianza del destino**. `main` es un ejemplo: aquí existe `origin/main`, pero no se ha confirmado la rama predeterminada remota ni la del proyecto destino. El filtro de ramas se edita en YAML; las variables de Actions no permiten parametrizar directamente este filtro.
 2. Inspecciona imágenes rastreadas y atributos LFS en el destino, por ejemplo con `git ls-files` y `git lfs ls-files`, y revisa sus `.gitattributes`. Selecciona solo directorios que contengan imágenes autorizadas; la plantilla no puede identificar los del proyecto no disponible.

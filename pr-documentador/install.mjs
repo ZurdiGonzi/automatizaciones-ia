@@ -31,6 +31,10 @@ export const packages = {
     ".github/workflows/documentador-word-onedrive.yml",
     ".github/word-onedrive/update.py",
   ] },
+  imagenes: { source: "analizador-imagenes", files: [
+    ".github/workflows/analizador-imagenes.yml",
+    ".github/analizador-imagenes/analyze.mjs",
+  ] },
 };
 
 function existing(path) {
@@ -131,7 +135,7 @@ export function install({ target = process.cwd(), force = false, packageName = "
 
 export function main(args = process.argv.slice(2)) {
   if (args.includes("--help")) {
-    console.log("Uso: pr-documentador-install [aem|eds|word-repo|word-onedrive|all] [--force]\nSin paquete se instala aem. --force reemplaza cambios locales.");
+    console.log("Uso: pr-documentador-install [aem|eds|word-repo|word-onedrive|imagenes|all] [--force]\nSin paquete se instala aem. --force reemplaza cambios locales.");
     return;
   }
   const names = args.filter((arg) => !arg.startsWith("-"));
